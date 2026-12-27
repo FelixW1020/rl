@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**06:40.198** total execution time for 32 files **from all galleries**:
+**06:43.716** total execution time for 32 files **from all galleries**:
 
 .. container::
 
@@ -38,11 +38,11 @@ Computation times
    * - :ref:`sphx_glr_tutorials_mujoco_cube_bowl_macros.py` (``reference/generated/tutorials/mujoco_cube_bowl_macros.py``)
      - 00:57.762
      - 0.0
+   * - :ref:`sphx_glr_tutorials_lerobot_export.py` (``reference/generated/tutorials/lerobot_export.py``)
+     - 00:32.149
+     - 0.0
    * - :ref:`sphx_glr_tutorials_multiagent_ppo.py` (``reference/generated/tutorials/multiagent_ppo.py``)
      - 00:29.010
-     - 0.0
-   * - :ref:`sphx_glr_tutorials_lerobot_export.py` (``reference/generated/tutorials/lerobot_export.py``)
-     - 00:28.631
      - 0.0
    * - :ref:`sphx_glr_tutorials_torchrl_envs.py` (``reference/generated/tutorials/torchrl_envs.py``)
      - 00:27.156
