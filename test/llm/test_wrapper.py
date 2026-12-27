@@ -4693,6 +4693,49 @@ class TestMaskPreservation:
         cls = TransformersWrapper if request.param == "transformers" else vLLMWrapper
         return partial(cls, model, tokenizer=tokenizer), tokenizer
 
+    @pytest.mark.parametrize(
+        "strategy, expected", [("rlhf", -1.0), ("sft", -0.75), ("generic", -5 / 6)]
+    )
+    def test_grpo_uses_configured_masks(
+        self, transformers_instance, strategy, expected
+    ):
+        model, tokenizer = transformers_instance
+        key = ("custom", "masks")
+        tokens_key = ("custom", "tokens")
+        actor = TransformersWrapper(
+            model,
+            tokenizer=tokenizer,
+            masks_key=key,
+            input_key=(*tokens_key, "full"),
+            tokens_key=tokens_key,
+            input_mode="tokens",
+            generate=False,
+            pad_output=True,
+        )
+        ids = torch.tensor([[3, 4, 5]])
+        td = TensorDict(
+            {tokens_key: Tokens(prompt=ids[:, :1], full=ids)}, batch_size=[1]
+        )
+        td[key] = Masks(
+            all_attention_mask=torch.ones_like(ids, dtype=torch.bool),
+            all_assistant_mask=torch.tensor([[False, True, False]]),
+        )
+        with torch.no_grad():
+            dist = actor.get_dist(
+                td.clone(), mask_key=(key, "all_attention_mask"), padding_side="left"
+            )
+            old = dist.log_prob(ids).float()
+        # Ratios [1, 1, 0.5]. RLHF selects the middle token, SFT the last two,
+        # and generic scoring all three.
+        old[:, 2] += math.log(2)
+        td["log_probs"] = LogProbs(full=old, batch_size=[1])
+        td["advantage"] = torch.ones(1, 1, 1)
+        loss = GRPOLoss(
+            actor, clip_epsilon=0.2, masking_strategy=strategy, entropy_bonus=False
+        )
+        loss.set_keys(action=(*tokens_key, "full"))
+        torch.testing.assert_close(loss(td).loss_objective, torch.tensor(expected))
+
     @pytest.mark.parametrize("with_attention", [True, False])
     def test_retokenized_text_drops_stale_labels(
         self, transformers_instance, with_attention
