@@ -113,21 +113,6 @@ Examples
 True
 ```
 
-extend(*tensordict: list[TensorDictBase] | TensorDictBase*) → None
-
-Appends tensordicts to the lazy stack that the instance holds.
-
-Deprecated since version 0.15: This method will be removed in TensorDict 0.17. Build a new instance
-with [`tensordict.lazy_stack()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.lazy_stack.html#tensordict.lazy_stack) or [`torch.cat()`](https://docs.pytorch.org/docs/stable/generated/torch.cat.html#torch.cat) instead.
-
-*classmethod*fields() → tuple[dataclasses.Field, ...]
-
-Returns the fields of the tensorclass.
-
-Deprecated since version 0.15: This method will be removed in TensorDict 0.17. Use
-`dataclasses.fields(cls)` instead. It returns the same tuple of
-`dataclasses.Field` objects.
-
 from_any(***, *auto_batch_size: bool = False*, *batch_dims: int | None = None*, *device: [torch.device](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device) | None = None*, *batch_size: [torch.Size](https://docs.pytorch.org/docs/stable/size.html#torch.Size) | None = None*)
 
 Converts a dict, tuple, dataclass, array or file to a tensordict, recursively.
@@ -397,11 +382,9 @@ Examples
 
 Builds an instance of the tensorclass from a dictionary of its fields.
 
-The fields that `input_dict` misses are set to `None`, also those that
-declare a default or a default factory. Starting with TensorDict 0.17, the
-default will change to filling these fields with their defaults, as the
-constructor does. Until then, a call that misses such a field warns with a
-`FutureWarning`.
+Since TensorDict 0.17, the fields that `input_dict` misses get their
+default or the value of their default factory, as in the constructor. Those
+without a default are set to `None`.
 
 Parameters:
 
@@ -411,9 +394,10 @@ tensordicts, or tensorclasses for the fields annotated with one.
 Keyword Arguments:
 
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size to
-the largest leading shape that all the entries share. Defaults to
-`None`, which behaves like `False`, unless `batch_dims` is
-passed: then it behaves like `True`.
+the largest leading shape that all the entries of `input_dict`
+share. A default that does not fit it raises, as in the
+constructor. Defaults to `None`, which behaves like `False`,
+unless `batch_dims` is passed: then it behaves like `True`.
 - **batch_size** ([*torch.Size*](https://docs.pytorch.org/docs/stable/size.html#torch.Size)*or*[*list*](torchrl.services.RayService.html#torchrl.services.RayService.list)*of**int**,**optional*) - the batch size of
 the result: the leading dimensions that all its entries share.
 Defaults to `None`, which gives an empty batch size unless
@@ -1268,13 +1252,14 @@ tensor([10, 4], dtype=torch.int32)
 True
 ```
 
-*classmethod*from_tensordict(*tensordict: TensorDictBase*, *non_tensordict: dict | None = None*, *safe: bool | None = None*) → Self
+*classmethod*from_tensordict(*tensordict: TensorDictBase*, *non_tensordict: dict | None = None*) → Self
 
 Wraps a tensordict in a new instance of the tensorclass, without copying the leaves.
 
 If `tensordict` is a [`TensorDict`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDict.html#tensordict.TensorDict), the entries of the fields
 annotated with a tensorclass (or `Optional` of one) that are tensordicts become
-instances of that tensorclass, recursively. They are set in a shallow copy of
+instances of that tensorclass, recursively, and so do the rows of a field annotated
+`Packed[T]` (see `Packed`). They are set in a shallow copy of
 `tensordict`, which keeps its own entries. An entry with keys that the annotated
 class does not declare stays a tensordict. Other backends are wrapped as they are:
 setting a tensorclass in them would write to their storage (e.g. an H5 file).
@@ -1285,10 +1270,6 @@ Parameters:
 - **non_tensordict** (*dict**,**optional*) - the values of the non-tensor fields. The
 fields that neither argument holds are set to `None`. Defaults
 to `None`.
-- **safe** (*bool**,**optional*) - deprecated in 0.15, will be removed in TensorDict 0.17.
-If `False`, skips the check that `tensordict` is a
-[`TensorDictBase`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.html#tensordict.TensorDictBase). By default, the check runs, and
-another type raises a `RuntimeError`.
 
 Returns:
 
@@ -1477,11 +1458,9 @@ arguments of [`get()`](https://docs.pytorch.org/tensordict/stable/reference/gene
 fields.
 
 A nested key that runs through a tensor field, such as
-`tc.get(("x", "y"))` for a tensor `x`, returns `None` and warns.
-Starting with TensorDict 0.17, the default will change to raising the
-`ValueError` that [`get()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.get.html#tensordict.TensorDictBase.get) raises. A
-default passed explicitly, as in `tc.get(("x", "y"), None)`, is
-returned without a warning.
+`tc.get(("x", "y"))` for a tensor `x`, raises a `ValueError`, as
+[`get()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.get.html#tensordict.TensorDictBase.get) does. A default passed explicitly,
+as in `tc.get(("x", "y"), None)`, is returned.
 
 Parameters:
 
@@ -1566,21 +1545,6 @@ Examples
 ... print(loaded["a"], loaded.batch_size)
 MemoryMappedTensor([0, 1, 2]) torch.Size([3])
 ```
-
-load_(*prefix: str | Path*, **args*, ***kwargs*)
-
-Loads a saved tensordict into the tensordict.
-
-Calls `load_memmap_()` with the same arguments.
-
-Deprecated since version 0.15: Use `load_memmap_()` instead. It will be removed in
-TensorDict 0.17.
-
-Parameters:
-
-- **prefix** (*str**or**Path*) - the directory, or the archive file, to read.
-- ***args** - passed to `load_memmap_()`.
-- ****kwargs** - passed to `load_memmap_()`.
 
 load_memmap(*device: [torch.device](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device) | None = None*, *non_blocking: bool = False*, ***, *out: TensorDictBase | None = None*, *robust_key: bool | None = True*, *subpath: NestedKey | None = None*, *mode: str | None = None*, *num_threads: int = 0*, *allow_pickle: bool | None = None*) → Self
 
@@ -1937,11 +1901,16 @@ entry before saving to keep it.
 
 Note
 
-A view of a memory-mapped tensordict, such as `td[1:]` or a
-transpose, written back to the directory that it maps can leave
-wrong data in that directory, without an error. Pass
-`atomic=True` and `copy_existing=True`, which write a new
-directory first (not on Windows), or write to another directory.
+A view of a memory-mapped tensordict that does not start at the
+first row, such as `td[1:]`, or that skips values, such as
+`td[::2]`, cannot be written back to the directory that it maps:
+this raises an error before a file is written. Save a copy
+instead, such as `td[1:].clone()`. Or pass
+`copy_existing=True` and write to another directory, or pass
+`atomic=True` too, which writes a new directory first (not on
+Windows). If the tensordict was loaded with `mode="r"`, such a
+view is written back, but a transpose can leave wrong data in the
+directory, without an error, unless you pass `atomic=True`.
 
 Examples
 
@@ -1980,11 +1949,16 @@ An entry named `"shape"`, `"device"` or `"_type"`, at any depth,
 is not restored by `load_memmap()`, and writing it to a
 directory warns (see `memmap()`).
 
-A view of a memory-mapped tensordict, such as a slice or a transpose,
-written back to the directory that it maps can leave wrong data in
-that directory, without an error. Pass `atomic=True` and
-`copy_existing=True`, which write a new directory first (not on
-Windows), or write to another directory (see `memmap()`).
+A view of a memory-mapped tensordict that does not start at the first
+row, such as `td[1:]`, or that skips values, such as `td[::2]`,
+cannot be written back to the directory that it maps: this raises an
+error before a file is written. Save a copy instead, such as
+`td[1:].clone()`. Or pass `copy_existing=True` and write to another
+directory, or pass `atomic=True` too, which writes a new directory
+first (not on Windows). If the tensordict was loaded with
+`mode="r"`, such a view is written back, but a transpose can leave
+wrong data in the directory, without an error, unless you pass
+`atomic=True`.
 
 Parameters:
 
@@ -2218,6 +2192,9 @@ Examples
 pack(*dim: int = -1*, ***, *layout: PackLayout | None = None*) → tuple[[torch.Tensor](https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor), PackLayout]
 
 Packs all the leaves of a tensordict into one tensor of features.
+
+This joins the fields of each element. To join the rows of samples with
+different numbers of rows, see `Packed`.
 
 Each leaf is flattened after the batch dimensions, and the leaves are
 concatenated in the order of `keys(True, True, sort=True)`, so the
@@ -2573,12 +2550,6 @@ arguments: the existing tensors keep their storage. The fields can also
 be passed as keyword arguments, `tc.update_(x=value)`. `inplace` has
 no effect.
 
-A tensorclass or dict source ignores `clone`, `non_blocking` and
-`keys_to_update`: the entries that `keys_to_update` leaves out are
-written too, and the call warns. Starting with TensorDict 0.17, the default
-will change to writing only the entries in `keys_to_update`, as for a
-TensorDict source.
-
 Examples
 
 ```
@@ -2598,11 +2569,17 @@ update_at_(*input_dict_or_td: dict[str, CompatibleType] | T*, *idx: IndexType*, 
 Writes the entries of a dictionary, a tensordict or a tensorclass in place at an index, and returns `self`.
 
 Works as [`update_at_()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.update_at_.html#tensordict.TensorDictBase.update_at_), which describes
-the arguments, with one difference. A tensorclass or dict source that
-[`update()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.update.html#tensordict.TensorDictBase.update) accepts, such as one with the
-batch size of the tensorclass, goes to
-[`update()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.update.html#tensordict.TensorDictBase.update) instead: its entries replace
-those of the tensorclass whatever the index, and the call warns. Starting
-with TensorDict 0.17, the default will change to writing such a source in
-place at the index, as [`update_at_()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.update_at_.html#tensordict.TensorDictBase.update_at_)
-does.
+the arguments: the existing tensors keep their storage, and the source has
+the shape of `tc[idx]`.
+
+Examples
+
+```
+>>> import torch
+>>> from tensordict import TensorClass
+>>> class Foo(TensorClass):
+... x: torch.Tensor
+>>> foo = Foo(x=torch.zeros(3), batch_size=[3])
+>>> foo.update_at_(Foo(x=torch.ones(())), 0).x
+tensor([1., 0., 0.])
+```

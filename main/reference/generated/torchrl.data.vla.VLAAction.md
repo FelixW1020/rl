@@ -92,14 +92,6 @@ The device of the tensorclass, or `None` if its leaves may be on different devic
 It is read-only: use [`to()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.to.html#tensordict.TensorDictBase.to) to move the
 tensorclass to another device.
 
-*classmethod*fields() → tuple[dataclasses.Field, ...]
-
-Returns the fields of the tensorclass.
-
-Deprecated since version 0.15: This method will be removed in TensorDict 0.17. Use
-`dataclasses.fields(cls)` instead. It returns the same tuple of
-`dataclasses.Field` objects.
-
 from_any(***, *auto_batch_size: bool = False*, *batch_dims: int | None = None*, *device: [torch.device](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device) | None = None*, *batch_size: [torch.Size](https://docs.pytorch.org/docs/stable/size.html#torch.Size) | None = None*)
 
 Converts a dict, tuple, dataclass, array or file to a tensordict, recursively.
@@ -1191,13 +1183,14 @@ tensor([10, 4], dtype=torch.int32)
 True
 ```
 
-*classmethod*from_tensordict(*tensordict: TensorDictBase*, *non_tensordict: dict | None = None*, *safe: bool | None = None*) → Self
+*classmethod*from_tensordict(*tensordict: TensorDictBase*, *non_tensordict: dict | None = None*) → Self
 
 Wraps a tensordict in a new instance of the tensorclass, without copying the leaves.
 
 If `tensordict` is a [`TensorDict`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDict.html#tensordict.TensorDict), the entries of the fields
 annotated with a tensorclass (or `Optional` of one) that are tensordicts become
-instances of that tensorclass, recursively. They are set in a shallow copy of
+instances of that tensorclass, recursively, and so do the rows of a field annotated
+`Packed[T]` (see `Packed`). They are set in a shallow copy of
 `tensordict`, which keeps its own entries. An entry with keys that the annotated
 class does not declare stays a tensordict. Other backends are wrapped as they are:
 setting a tensorclass in them would write to their storage (e.g. an H5 file).
@@ -1208,10 +1201,6 @@ Parameters:
 - **non_tensordict** (*dict**,**optional*) - the values of the non-tensor fields. The
 fields that neither argument holds are set to `None`. Defaults
 to `None`.
-- **safe** (*bool**,**optional*) - deprecated in 0.15, will be removed in TensorDict 0.17.
-If `False`, skips the check that `tensordict` is a
-[`TensorDictBase`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.TensorDictBase.html#tensordict.TensorDictBase). By default, the check runs, and
-another type raises a `RuntimeError`.
 
 Returns:
 
