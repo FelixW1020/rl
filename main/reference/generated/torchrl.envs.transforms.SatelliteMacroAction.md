@@ -61,19 +61,17 @@ some overhead and of opinionated choices about how each type maps to
 entries:
 
 - a dict or `collections.UserDict`: [`from_dict()`](torchrl.data.ConditionalUpdateResult.html#torchrl.data.ConditionalUpdateResult.from_dict);
-- a named tuple: `from_namedtuple()`;
+- a named tuple: `from_namedtuple()`. This includes a
+structseq such as the results of `torch.return_types` (`max`,
+`sort`, `topk`, ...), keyed by their field names
+(`"values"`, `"indices"`, ...) since TensorDict 0.17;
 - a tuple: `from_tuple()`, with the keys `"0"`, `"1"`, ...
-This includes the results of `torch.return_types` (`max`,
-`sort`, `topk`, ...), which also emit a `FutureWarning`.
-Starting with TensorDict 0.17, the default will change to their
-field names (`"values"`, `"indices"`, ...), as
-`from_namedtuple()` gives;
+This includes a structseq with unnamed fields, such as
+`os.stat_result`, so that no value is lost;
 - a dataclass instance: `from_dataclass()` (the result is a
 tensordict, not a tensorclass). A dataclass type whose fields all
-have defaults gives a tensordict of the defaults too, with a
-`FutureWarning`. Starting with TensorDict 0.17, the default
-will change to returning the type unchanged, as for any other
-class;
+have defaults is returned unchanged, as any other class (since
+TensorDict 0.17);
 - a NumPy structured array: `from_struct_array()`;
 - a pandas DataFrame: `from_pandas()`;
 - an open `h5py.File`: a
@@ -95,13 +93,9 @@ to the largest leading shape that all the entries share.
 Exclusive with `batch_size`, except for a dict, where
 `batch_size` wins, and for an `h5py.File`, where
 `auto_batch_size` wins. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -188,13 +182,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -248,10 +238,6 @@ Parameters:
 
 **dataclass** - the dataclass instance to convert. With
 `as_tensorclass=True`, it can also be a dataclass type.
-Without it, a dataclass type whose fields all have defaults
-gives a tensordict of the defaults, with a
-`FutureWarning`. Starting with TensorDict 0.17, the
-default will change to raising a `TypeError` for it.
 
 Keyword Arguments:
 
@@ -262,13 +248,9 @@ the dataclass.
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **as_tensorclass** (*bool**,**optional*) - if `True`, returns a
 tensorclass instance (or a tensorclass type, for a dataclass
 type) through [`from_dataclass()`](https://docs.pytorch.org/tensordict/stable/reference/generated/tensordict.from_dataclass.html#tensordict.from_dataclass). Defaults to
@@ -289,12 +271,10 @@ type if `as_tensorclass=True`.
 
 Raises:
 
-**TypeError** - if `dataclass` is not a dataclass and
- `as_tensorclass=False`, if it is a dataclass type with a
- field that cannot be read from the class (a field without a
- default, or a field of a tensorclass type) and
- `as_tensorclass=False`, or if both `auto_batch_size=True`
- and `batch_size` are given.
+**TypeError** - if `dataclass` is not a dataclass instance and
+ `as_tensorclass=False` (a dataclass type too, since
+ TensorDict 0.17), or if both `auto_batch_size=True` and
+ `batch_size` are given.
 
 Examples
 
@@ -335,13 +315,9 @@ write), and so on. Defaults to `"r"`.
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **batch_size** ([*torch.Size*](https://docs.pytorch.org/docs/stable/size.html#torch.Size)*or*[*list*](torchrl.services.RayService.html#torchrl.services.RayService.list)*of**int**,**optional*) - the batch size of
 the result: the leading dimensions that all its entries share.
 Exclusive with `auto_batch_size`. Defaults to `None`, which
@@ -414,13 +390,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -471,11 +443,9 @@ Builds a tensordict by stacking a list of dicts or tensor collections.
 
 Each dict is converted with `from_dict()` and the results are
 stacked along a new leading dimension. A tensordict or tensorclass in
-the list is stacked as it is: the keyword arguments do not apply to
-it. When the result does not get the `batch_size` or `device`
-asked for, a `FutureWarning` is emitted: starting with TensorDict
-0.17, the default will change to applying them to the result, which
-raises if the batch size does not fit, as for a list of dicts.
+the list gets the `batch_size` and `device` of a dict, which
+raises if the batch size does not fit (since TensorDict 0.17). The
+other keyword arguments do not apply to it.
 
 Parameters:
 
@@ -508,7 +478,9 @@ stack otherwise. See [Stacking and variable-size data](https://docs.pytorch.org/
 
 Raises:
 
-**ValueError** - if `batch_size[0]` is not the length of the list.
+**ValueError** - if `batch_size[0]` is not the length of the list, or
+ if `names` does not have one name per batch dimension of the
+ result.
 
 Examples
 
@@ -699,13 +671,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -773,13 +741,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -833,13 +797,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -915,13 +875,9 @@ Defaults to `None`, which gives an empty batch size unless
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 
 Note
 
@@ -1096,13 +1052,9 @@ Keyword Arguments:
 to the largest leading shape that all the entries share,
 which can add the dimensions of array fields. Exclusive with
 `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -1195,13 +1147,9 @@ Keyword Arguments:
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **device** ([*torch.device*](https://docs.pytorch.org/docs/stable/tensor_attributes.html#torch.device)*,**str**or**int**,**optional*) - the device of the
 result. Leaves on another device are moved to it. `None`
 leaves each leaf where it is, and the result has no device.
@@ -1255,13 +1203,9 @@ only), `"r+"` (read and write), and so on, as in
 - **auto_batch_size** (*bool**,**optional*) - if `True`, sets the batch size
 to the largest leading shape that all the entries share.
 Exclusive with `batch_size`. Defaults to `False`.
-- **batch_dims** (*int**,**optional*) - with `auto_batch_size`, the maximum
-number of batch dimensions. Ignored without
-`auto_batch_size`, with a `FutureWarning` when it would
-change the result. Starting with TensorDict 0.17, the default
-will change to turning on `auto_batch_size` when
-`batch_dims` is given, as `from_dict` does. Defaults to
-`None`.
+- **batch_dims** (*int**,**optional*) - the maximum number of batch dimensions.
+Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
+to `None`.
 - **batch_size** ([*torch.Size*](https://docs.pytorch.org/docs/stable/size.html#torch.Size)*or*[*list*](torchrl.services.RayService.html#torchrl.services.RayService.list)*of**int**,**optional*) - the batch size of
 the result: the leading dimensions that all its entries share.
 Exclusive with `auto_batch_size`. Defaults to `None`, which
