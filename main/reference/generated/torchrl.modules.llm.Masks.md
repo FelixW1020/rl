@@ -448,18 +448,17 @@ Turns on `auto_batch_size` (since TensorDict 0.17). Defaults
 to `None`.
 - **batch_size** ([*torch.Size*](https://docs.pytorch.org/docs/stable/size.html#torch.Size)*or*[*list*](torchrl.services.RayService.html#torchrl.services.RayService.list)*of**int**,**optional*) - the batch size of
 the result: the leading dimensions that all its entries share.
-Exclusive with `auto_batch_size`. Defaults to `None`, which
-gives each nested tensordict the largest batch size that its
-entries share, and every nested tensordict `batch_size` when
-it is passed. A file written by `to_h5()` stores the
-batch sizes and the dim names. Starting with TensorDict 0.17,
-the default will change to restoring the stored ones, as
-`from_zarr` does: with `batch_size`, the nested
+Exclusive with `auto_batch_size`. A file written by
+`to_h5()` stores the batch sizes and the dim names, and
+`from_h5` restores them, as `from_zarr` does (since
+TensorDict 0.17): with `batch_size`, only the nested
 tensordicts get their stored batch sizes, and with
-`auto_batch_size=True`, the stored names are kept and the
-batch sizes are inferred from the stored ones, which an empty
-tensordict or a non-tensor entry keeps. `from_h5` warns when
-this changes its result.
+`auto_batch_size=True`, the batch sizes are inferred from the
+stored ones, which an empty tensordict or a non-tensor entry
+keeps. Defaults to `None`: in a file that another program
+or an older tensordict wrote, each nested tensordict gets the
+largest batch size that its entries share, and every nested
+tensordict gets `batch_size` when it is passed.
 - **non_tensor_as_stack** (*bool**,**optional*) - if `True`, a non-tensor
 dataset that tensordict did not write, such as a string column
 with one string per row, reads as a
@@ -1350,10 +1349,9 @@ array. Defaults to `False`.
 - **allow_pickle** (*bool**,**optional*) - whether to decode pickled
 non-tensor values. `False` rejects them before decoding.
 `True` permits them: use it only for data you trust.
-`None` permits them with a `FutureWarning` when read.
-Starting with TensorDict 0.17, the default will change to
-`allow_pickle=False`. Tensor and JSON entries are unaffected.
-Defaults to `None`.
+`None` rejects them, as `False` does (since TensorDict
+0.17). Tensor and JSON entries are unaffected. Defaults to
+`None`.
 
 Returns:
 
@@ -2027,10 +2025,9 @@ Use it to preallocate a large buffer on disk, then fill it with
 value first. New files are filled with zeros. A file that already
 exists at the path of a leaf (with `existsok=True`) is mapped as it
 is and keeps its content, which lets you reopen a buffer, or its
-start with a smaller leaf. If the file is smaller than the leaf, it
-is grown with zeros and a `FutureWarning` is emitted. Starting with
-TensorDict 0.17, the default will change to raising a
-`RuntimeError` in that case. A file written with another dtype or
+start with a smaller leaf. If the file is smaller than the leaf, the
+call raises a `RuntimeError` (since TensorDict 0.17). A file
+written with another dtype or
 shape is not detected otherwise, and its bytes are read as the new
 dtype. An archive (`".tdz"`) is always
 rebuilt with zeros. The tensordict is not changed. See
@@ -2431,7 +2428,8 @@ Works as [`state_dict()`](https://docs.pytorch.org/tensordict/stable/reference/g
 the arguments. The tensor fields are the entries of the state dict. The
 non-tensor fields and the name of the class go to the `_metadata`
 attribute, under the `"_non_tensor"` and `"_type"` keys of their
-level.
+level. A field that holds one value per batch element goes under
+`"_non_tensor_stacks"`.
 
 Examples
 
