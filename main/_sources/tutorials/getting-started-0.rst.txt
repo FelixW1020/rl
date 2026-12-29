@@ -194,7 +194,7 @@ dictionary:
 
  .. code-block:: none
 
-    tensor([-1.5965])
+    tensor([-1.3508])
 
 
 
