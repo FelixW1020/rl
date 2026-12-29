@@ -1,11 +1,11 @@
-# Flaky Test Report - 2026-12-28
+# Flaky Test Report - 2026-12-29
 
 ## Summary
 
 - **Flaky tests**: 12
 - **Newly flaky** (last 7 days): 12
 - **Resolved**: 0
-- **Total tests analyzed**: 33361
+- **Total tests analyzed**: 33365
 - **CI runs analyzed**: 60
 
 ---
@@ -14,18 +14,18 @@
 
 | Test | Failure Rate | Failures | Flaky Score | Last Failed |
 |------|--------------|----------|-------------|-------------|
-| `.../test_examples.py::test_example[replay-buffer-checkpoint]` 🆕 | 25.0% (6/24) | 6 | 0.50 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[a2c_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[cql_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ta_trainer_config_runs_in_output_dir[ddpg_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[dqn_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[iql_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[ppo_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...rainer_config_runs_in_output_dir[ppo_trainer/config_ewma]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ainer_config_runs_in_output_dir[reinforce_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[sac_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `...ota_trainer_config_runs_in_output_dir[td3_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
-| `..._trainer_config_runs_in_output_dir[tdmpc2_trainer/config]` 🆕 | 5.1% (10/194) | 10 | 0.10 | 2026-12-27 |
+| `.../test_examples.py::test_example[replay-buffer-checkpoint]` 🆕 | 64.7% (11/17) | 11 | 0.71 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[a2c_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[cql_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ta_trainer_config_runs_in_output_dir[ddpg_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[dqn_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[iql_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[ppo_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...rainer_config_runs_in_output_dir[ppo_trainer/config_ewma]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ainer_config_runs_in_output_dir[reinforce_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[sac_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `...ota_trainer_config_runs_in_output_dir[td3_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
+| `..._trainer_config_runs_in_output_dir[tdmpc2_trainer/config]` 🆕 | 5.5% (10/182) | 10 | 0.11 | 2026-12-28 |
 
 
 ### Newly Flaky Tests
@@ -54,4 +54,4 @@
 
 ---
 
-*Generated at 2026-12-28T06:24:45.618221+00:00*
+*Generated at 2026-12-29T06:16:48.695445+00:00*

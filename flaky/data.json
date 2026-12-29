@@ -1,13 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-09-30",
-      "flaky_count": 5732,
-      "new_flaky_count": 5732,
-      "resolved_count": 0,
-      "total_tests": 32471
-    },
-    {
       "date": "2026-10-01",
       "flaky_count": 72,
       "new_flaky_count": 0,
@@ -629,6 +622,13 @@
       "new_flaky_count": 12,
       "resolved_count": 0,
       "total_tests": 33361
+    },
+    {
+      "date": "2026-12-29",
+      "flaky_count": 12,
+      "new_flaky_count": 12,
+      "resolved_count": 0,
+      "total_tests": 33365
     }
   ]
 }
